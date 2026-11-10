@@ -79,6 +79,47 @@ Based on the pot's readings, the range is split into three categories: Green, Ye
 *   **External Assistance:** I have used AI for the implementation of the Super Mario Song logic. I also received help from a classmate in order to construct the code.
 
 
+# Homework 4 - Smart Lamp Controller
+
+## Project Description
+
+This project implements a Smart Lamp Controller using an ESP32. The lamp features 4 primary operating modes (theoretically 5):
+* **OFF Position**
+* **DIM Light Mode**
+* **FULL Brightness Mode**
+* **BLINKING (Flickering) Mode**
+* **SOS Signal Mode** (Bonus)
+
+The internal built-in LED keeps blinking on its own (system heartbeat), independent of the main LED's operations. The system also supports advanced button controls: a **long press** turns the lamp OFF from any state, and a **double press** turns it ON to maximum brightness ("full throttle").
+
+**Demonstration Video:**
+https://github.com/user-attachments/assets/6c0b3ada-3ec2-4f79-9a0c-9e9664bfe22e
+
+## Hardware Setup
+
+The circuit is quite simple and utilizes the following connections:
+* **Main LED (Lamp output):** GPIO18 (with an appropriate current-limiting resistor)
+* **Push Button:** GPIO21
+* **Built-in LED (Heartbeat):** GPIO2 (Internal)
+
+### Circuit Schematic & Setup
+<img width="1600" height="1201" alt="WhatsApp Image 2026-10-31 at 23 54 04" src="https://github.com/user-attachments/assets/f7d64510-1ccc-432f-b591-9dbee724ef58" />
+
+## Implementation & Design Decisions
+
+The homework was completed by fulfilling all 4 successive checkpoints from the laboratory, focusing on independent operations and hardware interrupts to avoid polling and save CPU resources.
+
+### Key Design Decisions:
+1. **Debouncing:** Implemented software debouncing to make the system wait a little after the initial button press is detected. This allows the signal to stabilize and prevents the lamp from quickly flickering on and off due to mechanical noise.
+2. **Hardware Interrupts:** An interrupt is attached directly to the button's GPIO pin, configured to trigger on the `FALLING` edge. The Interrupt Service Routine (ISR) is kept as short as possible—it simply sets a flag (boolean variable) so the CPU doesn't waste resources checking the pin constantly.
+3. **Non-blocking Timing:** There is absolutely no use of the `delay()` function. This was achieved through extensive use of the `millis()` function. At the beginning of the `loop()`, a variable (e.g., `now`) stores the current time, which is then used to trigger any action, including debounce validation, blinking intervals, and checking for double clicks or long presses.
+
+## Bonus Features
+
+I also completed two optional bonus tasks:
+* **Double Click:** Implemented a double-click detection mechanism using `millis()`. The system tracks the time between successive clicks and checks the duration of the clicks to ensure they don't fall into the "long press" category.
+* **SOS Signal Mode:** For this harder task, I set up an array (vector) containing the specific timings for an SOS signal (dots and dashes), counted in milliseconds. The program iterates over this array continuously, using a state variable that always resets to the initial state to repeat the pattern flawlessly without blocking the main loop.
+
 
 # Homework 5 - "Stop the Counter!" Reaction Game
 
