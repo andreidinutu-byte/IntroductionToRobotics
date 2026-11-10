@@ -3,6 +3,8 @@ Github Repo for Robotics class at Uni.
 Introduction to Robotics and Embedded Systems laboratory homeworks, 
 taken in the 2nd year at the Faculty of Mathematics and Computer Science, University of Bucharest. 
 Each homework includes requirements, implementation details, code and image files.
+
+
 # Homework 2 - Basic Electrical Circuits
 
 ## 1. Series Circuit ($5\text{ V}$ DC)
@@ -40,6 +42,44 @@ As can be seen in the Falstad file, I made the circuit with 2 series connected c
 All the same goes for this one, just that it takes four times as much to deplete the capacitors, and the LED fades out 4 times as slow.
 
 **Simulation File:** [rccircuitP.txt](https://github.com/user-attachments/files/33786325/rccircuitP.txt)
+
+
+# Homework 3 - Fan Control and Status Panel
+
+## Project Description
+This project works by mocking a real Fan Control system from, let's say, a factory. It has a potentiometer which controls the speed of the fan, a red LED that acts as the fan itself (its brightness is affected by the position of the pot), and an RGB LED that shows how fast the fan is going. There is also an alarm that goes off when the fan reaches risky speeds. The internal LED is flickering to show that the system is on.
+
+**Demonstration Video:**
+https://github.com/user-attachments/assets/7404e9b0-ff14-43eb-bd04-fa090a6332d1
+
+## Hardware Setup
+The hardware is quite simple, as we use the ESP32 to connect the components:
+*   **Potentiometer (Speed Control):** GPIO34
+*   **Red LED (Fan Output):** GPIO18
+*   **RGB LED (Status):** GPIO25, GPIO26, GPIO27
+*   **Speaker/Buzzer:** GPIO23
+*   **Built-in LED (System Heartbeat):** GPIO2
+
+The ESP32 reads the output of the pot to adjust the brightness of the red LED and sets off the speaker when it reaches "critical" levels. The RGB LED had to be connected with 3 resistors, as it is basically made of 3 internal LEDs, each needing a current-limiting resistor. *(Note: The schematic gets this one wrong, as it wrongfully says 26, 27, and 28).*
+
+### Schematics & Setup
+![Schematic 1](https://github.com/user-attachments/assets/d45d545e-be40-4aeb-a937-c887fa7f2d38)
+![Schematic 2](https://github.com/user-attachments/assets/03635814-7309-4963-86e0-1bc8107cc062)
+![Schematic 3](https://github.com/user-attachments/assets/2d7ea6c4-218f-452a-a810-84b1d0b468d7)
+
+## Code & Implementation
+The code uses `millis()` to get a non-blocking execution, having multiple processes running at the same time. We have the "system heartbeat" blink function and the control of the "fan speed" through the pot, which is constantly being read and output to the Serial Monitor.
+
+Based on the pot's readings, the range is split into three categories: Green, Yellow, and Red. When the program reads that it is in the third category, it sets an `isAlertActive` flag to turn on the alarm, which consists of multiple notes set up to mimic the *Super Mario Theme*. 
+
+`millis()` is also used to play the song, as it counts how long the current note should hold on for, stops it, and starts the next one without blocking the rest of the loop.
+
+## Notes & Acknowledgements
+*   **Hardware Fix:** The homework asks for a blue light to show up when it's in the first state, but mine showed green. I found the reason for this: my G and B pins were inverted. I have changed this accordingly on the hardware, even though the demonstration video still shows the old version.
+*   **External Assistance:** I have used AI for the implementation of the Super Mario Song logic. I also received help from a classmate in order to construct the code.
+
+
+
 # Homework 5 - "Stop the Counter!" Reaction Game
 
 ## Project Description
