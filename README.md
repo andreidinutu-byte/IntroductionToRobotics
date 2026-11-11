@@ -167,17 +167,22 @@ This project is a reaction game built with an ESP32, where the player must stop 
 | **Passive Buzzer** | Audio Signal | GPIO 19 | 
 | **LED** | PWM Signal (Difficulty) | GPIO 5 | 
 
-### Circuit Diagram and Photos
+### Photos
+<img width="1600" height="1211" alt="poza circuit 1 tema 5 " src="https://github.com/user-attachments/assets/754fee32-96ae-4464-902b-f2e89fc2e5d9" />
+<img width="1600" height="1046" alt="poza circuit 2 tema 5" src="https://github.com/user-attachments/assets/b6f036e7-6319-468e-a242-418c0a6ecb78" />
+<img width="1600" height="1238" alt="poza circuit 3 tema 5" src="https://github.com/user-attachments/assets/ae492ba1-db23-4c36-8b31-6fac8e65849d" />
 
-> **ADD YOUR CIRCUIT PHOTO HERE** 
-> *(Replace the placeholders below with your own images. A clear photo of the assembled circuit is mandatory, and a schematic is recommended.)*
 
-![Assembled Circuit Photo](path/to/your_photo.jpg)
-![Circuit Schematic](path/to/your_schematic.jpg)
+
+
 
 ## Video Demonstration
 
-🎥 [**Click here for the video demonstration of the project**](LINK_TO_YOUTUBE_VIDEO)
+
+
+https://github.com/user-attachments/assets/ec697c36-9e63-4a00-91dc-07758cc6e08f
+
+
 
 **The video showcases the following functionalities:**
 
