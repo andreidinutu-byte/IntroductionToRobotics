@@ -76,7 +76,7 @@ Based on the pot's readings, the range is split into three categories: Green, Ye
 `millis()` is also used to play the song, as it counts how long the current note should hold on for, stops it, and starts the next one without blocking the rest of the loop.
 
 ## Notes & Acknowledgements
-*   **Hardware Fix:** The homework asks for a blue light to show up when it's in the first state, but mine showed green. I found the reason for this: my G and B pins were inverted. I have changed this accordingly on the hardware, even though the demonstration video still shows the old version.
+*   **Hardware Fix:** The homework asks for a blue light to show up when it's in the first state, but mine showed green. I found the reason for this: my G and B pins were inverted. I have changed this accordingly on the hardware, as can be seen in the video.
 *   **External Assistance:** I have used AI for the implementation of the Super Mario Song logic. I also received help from a classmate in order to construct the code.
 
 
