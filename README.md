@@ -50,7 +50,8 @@ All the same goes for this one, just that it takes four times as much to deplete
 This project works by mocking a real Fan Control system from, let's say, a factory. It has a potentiometer which controls the speed of the fan, a red LED that acts as the fan itself (its brightness is affected by the position of the pot), and an RGB LED that shows how fast the fan is going. There is also an alarm that goes off when the fan reaches risky speeds. The internal LED is flickering to show that the system is on.
 
 **Demonstration Video:**
-https://github.com/user-attachments/assets/7404e9b0-ff14-43eb-bd04-fa090a6332d1
+
+https://github.com/user-attachments/assets/1fd6eeab-5c9c-48c0-bdf9-070d7b43833e
 
 ## Hardware Setup
 The hardware is quite simple, as we use the ESP32 to connect the components:
