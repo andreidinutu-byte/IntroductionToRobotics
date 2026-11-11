@@ -103,7 +103,7 @@ The circuit is quite simple and utilizes the following connections:
 * **Push Button:** GPIO21
 * **Built-in LED (Heartbeat):** GPIO2 (Internal)
 
-### Circuit Schematic & Setup
+### Circuit Schematic
 <img width="1600" height="1201" alt="WhatsApp Image 2026-10-31 at 23 54 04" src="https://github.com/user-attachments/assets/f7d64510-1ccc-432f-b591-9dbee724ef58" />
 
 ## Implementation & Design Decisions
