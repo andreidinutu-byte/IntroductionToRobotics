@@ -195,4 +195,59 @@ https://github.com/user-attachments/assets/ec697c36-9e63-4a00-91dc-07758cc6e08f
 * The blinking animation at the end of the round and viewing the *High Score* (long press).
 
 ---
-*Disclaimer: This file was made with help from AI, and AI was used to explain core concepts of Arduino coding for this homework.*
+
+# Homework 6 - Three-Floor Elevator Controller
+
+## Project Description
+
+This project implements a fully functional, event-driven Three-Floor Elevator Control System using an ESP32. Instead of the Arduino framework, this project was built entirely using **native ESP-IDF** and **FreeRTOS**. 
+
+The system simulates an elevator's real-world behavior: it takes floor requests via push buttons, remembers pending requests in a queue while moving, and provides synchronized visual and audible feedback. A 7-segment display indicates the current floor, while an RGB LED and a passive buzzer signal the elevator's state (Doors Open, Closing, Moving, Arriving). 
+
+## Implementation & Design Decisions
+
+- **Native ESP-IDF Framework:** The project relies strictly on ESP-IDF libraries (`driver/gpio.h`, `driver/ledc.h`, `freertos/FreeRTOS.h`) rather than Arduino wrappers. Hardware configuration is done manually via `gpio_config_t` and `ledc_channel_config_t` structures.
+- **State Machine Architecture:** The main elevator logic is governed by a 4-state machine: `DOORS_OPEN`, `DOORS_CLOSING`, `MOVING`, and `ARRIVING`.
+- **Request Queue (FIFO):** If a floor request is made while the elevator is busy, it is stored in a circular buffer (Queue). The system ensures no accepted request is lost and prevents duplicate stops.
+- **Event-Driven & Non-Blocking:** `vTaskDelay` and FreeRTOS tick counts (`xTaskGetTickCount`) are used to ensure the system never freezes. Buttons are continuously debounced and read without interrupting the simulated movement or sound generation.
+
+## Bonus Features Implemented
+
+1. **Multicore Execution (Core 0 & Core 1):** The project distributes the workload across the ESP32's two physical CPU cores using `xTaskCreatePinnedToCore()`. The `inputTask` (button reading) runs exclusively on **Core 0**, while the `elevatorTask` (hardware logic and state machine) runs on **Core 1**. 
+2. **Thread Safety with Semaphore Mutex:** Because the system utilizes true multicore execution, a FreeRTOS **Mutex** (`queueMutex`) acts as a digital lock to protect the shared Request Queue. This prevents memory corruption (Race Conditions) if Core 0 tries to add a request at the exact same microsecond Core 1 tries to read one.
+3. **Multiple FreeRTOS Tasks:** The architecture is split into distinct, decoupled tasks communicating safely, completely eliminating the need for a traditional `loop()`.
+4. **74HC595 Shift Register Integration:** To save ESP32 GPIO pins, the 7-segment display is driven via a shift register. The bitwise manipulation and latch/clock signals were manually written in ESP-IDF C++.
+5. **Custom Sound Effects (LEDC):** Using the ESP32's LEDC hardware PWM peripheral, I implemented complex sound effects resembling a real elevator: a warning sequence for closing doors, a mechanical ticking while moving, a classic "Ding-Dong" upon arrival, and a trill when doors open.
+6. **Additional Visual Feedback (RGB LED):** An RGB LED provides global status monitoring: **Green** (Doors Open / Idle), **Red** (Doors Closing / Moving), and **Blue** (Arriving).
+
+## Hardware Setup & Connections
+
+| Component | Signal | ESP32 GPIO | 
+| ----- | ----- | ----- | 
+| **Buttons** | Floor 1, 2, 3 | GPIO 13, 14, 32 | 
+| **LEDs (Requests)** | Floor 1, 2, 3 | GPIO 16, 17, 5 | 
+| **LED (Movement)** | Blinking Yellow | GPIO 15 | 
+| **RGB LED** | R, G, B | GPIO 4, 2, 21 | 
+| **74HC595 Shift Reg.**| Data, Clock, Latch | GPIO 23, 18, 22 | 
+| **7-Segment Display** | Digit 1 Selection | GPIO 25 | 
+| **Passive Buzzer** | Audio PWM Signal | GPIO 19 | 
+
+### Photos
+*(Add photos of the breadboard circuit here)*
+<img width="1600" alt="placeholder" src="" />
+
+## Video Demonstration
+
+*(Add YouTube or video file link here)*
+https://github.com/user-attachments/...
+
+**The video showcases the following functionalities:**
+- Startup initialization at Floor 1 with the RGB LED showing Green.
+- Requesting a different floor: the RGB turns Red, doors closing sounds play, and the movement LED blinks alongside a ticking sound.
+- 7-Segment display updating the current floor dynamically during transit.
+- Arrival sequence: the RGB turns Blue, a "Ding-Dong" sound plays, and the request LED turns off.
+- **Queue functionality:** Pressing a button while the elevator is already moving, showing how it remembers the request and serves it subsequently.
+- Serial Monitor output proving the Multicore Execution (`[Core 0]` vs `[Core 1]` logs).
+
+---
+*Disclaimer: This file was made with help from AI, and AI was used to explain core concepts of ESP-IDF, FreeRTOS, and Multicore Mutex implementation.
