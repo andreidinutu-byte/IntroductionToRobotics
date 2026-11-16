@@ -237,11 +237,11 @@ The system simulates an elevator's real-world behavior: it takes floor requests 
 <img width="1600" alt="placeholder" src="" />
 
 ##Schematic
-
+(```mermaid```)
 graph LR
     subgraph ESP32
         GND[GND]
-        3V3[3.3V]
+        VCC[3.3V]
         G13[GPIO 13]
         G14[GPIO 14]
         G32[GPIO 32]
@@ -266,16 +266,16 @@ graph LR
     end
 
     subgraph LED_uri_Etaje_si_Miscare
-        G16 ---|Res 220Ω| L1((LED 1)) ---|Fir| GND
-        G17 ---|Res 220Ω| L2((LED 2)) ---|Fir| GND
-        G5  ---|Res 220Ω| L3((LED 3)) ---|Fir| GND
-        G15 ---|Res 220Ω| LM((LED Moving)) ---|Fir| GND
+        G16 ---|Res 220| L1((LED 1)) ---|Fir| GND
+        G17 ---|Res 220| L2((LED 2)) ---|Fir| GND
+        G5  ---|Res 220| L3((LED 3)) ---|Fir| GND
+        G15 ---|Res 220| LM((LED Moving)) ---|Fir| GND
     end
 
     subgraph Status_RGB
-        G4  ---|Res 220Ω| RGB_R((RGB Rosu))
-        G2  ---|Res 220Ω| RGB_G((RGB Verde))
-        G21 ---|Res 220Ω| RGB_B((RGB Albastru))
+        G4  ---|Res 220| RGB_R((RGB Rosu))
+        G2  ---|Res 220| RGB_G((RGB Verde))
+        G21 ---|Res 220| RGB_B((RGB Albastru))
         RGB_R & RGB_G & RGB_B ---|Catod Comun| GND
     end
 
@@ -283,16 +283,17 @@ graph LR
         G19 ---|Pol +| BZ((Buzzer)) ---|Pol -| GND
     end
 
-    subgraph Display_7_Segmente_si_74HC595
+    subgraph Display_7_Segmente
         G23 -->|DS / Pin 14| SR[74HC595 Shift Register]
         G18 -->|SHCP / Pin 11| SR
         G22 -->|STCP / Pin 12| SR
-        3V3 -->|VCC, MR| SR
+        VCC -->|VCC, MR| SR
         GND -->|GND, OE| SR
         
-        SR -->|Q0-Q7| RES[8 x Res 220Ω] -->|A-G, DP| SEG[Display 7-Segmente]
+        SR -->|Q0-Q7| RES[8 x Res 220] -->|A-G, DP| SEG[Display 7-Segmente]
         G25 -->|Digit 1 EN| SEG_COM[Catod Comun Display]
     end
+    (```mermaid```)
 ## Video Demonstration
 
 *(Add YouTube or video file link here)*
