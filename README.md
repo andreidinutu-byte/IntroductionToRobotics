@@ -260,9 +260,9 @@ graph LR
     end
 
     subgraph Butoane_Intrare
-        G13 ---|Fir| B1((Btn Etaj 1)) ---|Fir| GND
-        G14 ---|Fir| B2((Btn Etaj 2)) ---|Fir| GND
-        G32 ---|Fir| B3((Btn Etaj 3)) ---|Fir| GND
+        G13 ---|Fir| B1((Buton Etaj 1)) ---|Fir| GND
+        G14 ---|Fir| B2((Buton Etaj 2)) ---|Fir| GND
+        G32 ---|Fir| B3((Buton Etaj 3)) ---|Fir| GND
     end
 
     subgraph LED_uri_Etaje_si_Miscare
