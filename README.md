@@ -293,7 +293,7 @@ graph LR
         SR -->|Q0-Q7| RES[8 x Res 220] -->|A-G, DP| SEG[Display 7-Segmente]
         G25 -->|Digit 1 EN| SEG_COM[Catod Comun Display]
     end
-    ```
+```
 ## Video Demonstration
 
 *(Add YouTube or video file link here)*
