@@ -236,6 +236,63 @@ The system simulates an elevator's real-world behavior: it takes floor requests 
 *(Add photos of the breadboard circuit here)*
 <img width="1600" alt="placeholder" src="" />
 
+##Schematic
+
+graph LR
+    subgraph ESP32
+        GND[GND]
+        3V3[3.3V]
+        G13[GPIO 13]
+        G14[GPIO 14]
+        G32[GPIO 32]
+        G16[GPIO 16]
+        G17[GPIO 17]
+        G5[GPIO 5]
+        G15[GPIO 15]
+        G4[GPIO 4]
+        G2[GPIO 2]
+        G21[GPIO 21]
+        G19[GPIO 19]
+        G23[GPIO 23]
+        G18[GPIO 18]
+        G22[GPIO 22]
+        G25[GPIO 25]
+    end
+
+    subgraph Butoane_Intrare
+        G13 ---|Fir| B1((Btn Etaj 1)) ---|Fir| GND
+        G14 ---|Fir| B2((Btn Etaj 2)) ---|Fir| GND
+        G32 ---|Fir| B3((Btn Etaj 3)) ---|Fir| GND
+    end
+
+    subgraph LED_uri_Etaje_si_Miscare
+        G16 ---|Res 220Ω| L1((LED 1)) ---|Fir| GND
+        G17 ---|Res 220Ω| L2((LED 2)) ---|Fir| GND
+        G5  ---|Res 220Ω| L3((LED 3)) ---|Fir| GND
+        G15 ---|Res 220Ω| LM((LED Moving)) ---|Fir| GND
+    end
+
+    subgraph Status_RGB
+        G4  ---|Res 220Ω| RGB_R((RGB Rosu))
+        G2  ---|Res 220Ω| RGB_G((RGB Verde))
+        G21 ---|Res 220Ω| RGB_B((RGB Albastru))
+        RGB_R & RGB_G & RGB_B ---|Catod Comun| GND
+    end
+
+    subgraph Buzzer
+        G19 ---|Pol +| BZ((Buzzer)) ---|Pol -| GND
+    end
+
+    subgraph Display_7_Segmente_si_74HC595
+        G23 -->|DS / Pin 14| SR[74HC595 Shift Register]
+        G18 -->|SHCP / Pin 11| SR
+        G22 -->|STCP / Pin 12| SR
+        3V3 -->|VCC, MR| SR
+        GND -->|GND, OE| SR
+        
+        SR -->|Q0-Q7| RES[8 x Res 220Ω] -->|A-G, DP| SEG[Display 7-Segmente]
+        G25 -->|Digit 1 EN| SEG_COM[Catod Comun Display]
+    end
 ## Video Demonstration
 
 *(Add YouTube or video file link here)*
