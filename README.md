@@ -233,8 +233,12 @@ The system simulates an elevator's real-world behavior: it takes floor requests 
 | **Passive Buzzer** | Audio PWM Signal | GPIO 19 | 
 
 ### Photos
-*(Add photos of the breadboard circuit here)*
-<img width="1600" alt="placeholder" src="" />
+<img width="1600" height="1202" alt="poza circuit 1 tema 6" src="https://github.com/user-attachments/assets/7d0ec2b0-f335-4781-bdef-e6e9d9dde34d" />
+<img width="1600" height="1270" alt="poza circuit 2 tema 6" src="https://github.com/user-attachments/assets/313846bc-8707-407d-82b9-5e91389d3a6a" />
+<img width="1600" height="1093" alt="poza circuit 3 tema 6" src="https://github.com/user-attachments/assets/d392e587-f871-4059-8836-0b56eff69201" />
+
+
+
 
 ##Schematic
 ```mermaid
@@ -296,8 +300,11 @@ graph LR
 ```
 ## Video Demonstration
 
-*(Add YouTube or video file link here)*
-https://github.com/user-attachments/...
+
+
+https://github.com/user-attachments/assets/b75610a7-2dec-4985-a706-47f2de4827b6
+
+
 
 **The video showcases the following functionalities:**
 - Startup initialization at Floor 1 with the RGB LED showing Green.
