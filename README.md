@@ -500,6 +500,9 @@ https://github.com/user-attachments/assets/617489a1-f442-43b6-8687-4dc5ebb398b0
 
 
 ---
+---
+
 ## Acknowledgements
-* Built using native ESP-IDF drivers and documentation from Espressif
-*Disclaimer: This file was made with help from AI, and AI was used to explain core concepts of ESP-IDF, FreeRTOS, and Multicore Mutex implementation.
+- Built using native ESP-IDF drivers and documentation from Espressif.
+
+*Disclaimer: AI tools were used to help structure this documentation and explain core ESP-IDF, FreeRTOS, and hardware driver concepts across the homeworks.*
