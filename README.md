@@ -314,5 +314,192 @@ https://github.com/user-attachments/assets/b75610a7-2dec-4985-a706-47f2de4827b6
 - **Queue functionality:** Pressing a button while the elevator is already moving, showing how it remembers the request and serves it subsequently.
 - Serial Monitor output proving the Multicore Execution (`[Core 0]` vs `[Core 1]` logs).
 
+
 ---
+
+# Homework 7 - Cockpit Crisis (Sensor Arcade)
+
+## Project Description
+
+**Cockpit Crisis** is a fast-paced, *Bop It!*-inspired spacecraft emergency reaction game built on the ESP32 using **native ESP-IDF**, a **16x2 LCD**, a **passive buzzer**, a **joystick**, and **three physical sensors** (HC-SR04 ultrasonic sensor, MPU6050 IMU, and an LDR photoresistor).
+
+As the pilot of a malfunctioning spacecraft, you must resolve randomized cockpit emergencies one after another before the countdown bar runs out. Every resolved crisis increases your score, tightens the reaction window, and narrows sensor tolerances—pushing both your reflexes and precision until a hull breach occurs.
+
+## Game Design
+
+### Concept
+Inspired by classic tactile reaction games like *Bop It!* and *Spaceteam*, **Cockpit Crisis** turns the entire breadboard into an interactive spacecraft control panel. Instead of relying solely on buttons, each emergency maps to a distinct physical action: shielding the hull with your hand, covering a light sensor, calibrating distance with sonar feedback, tilting the ship, keeping the controls dead still, or venting thrusters with the joystick.
+
+### Gameplay
+* **Start:** On boot, the system calibrates ambient room light and joystick center offsets, then displays the title screen (`COCKPIT CRISIS`) alternating between an animated `> PRESS START` prompt and the saved `BEST` score. Pressing the joystick button starts the run.
+* **Active Crises:** The game selects a random crisis (never repeating the same crisis back-to-back) and starts a non-blocking countdown timer. A short `250 ms` arming delay prevents leftover movement from accidentally triggering or failing the next command.
+* **Progression:** Each successful action briefly displays `SYSTEM OK!` and increments the score. As the score climbs, time limits shrink across all crisis types (`3.50 s` down to `1.20 s` for standard crises; `5.50 s` down to `3.20 s` for calibration) and the `CALIBRATE!` target tolerance narrows from `±3.0 cm` down to `±1.5 cm`.
+* **Game Over & Restart:** Running out of time or moving during `HOLD STILL` triggers `HULL BREACHED!`, plays a descending alarm, and saves any new high score to non-volatile memory (NVS). Pressing the joystick button (after a `400 ms` safety lock) immediately starts a new run.
+
+### Controls & Sensor Mapping
+| Crisis Command | Input / Sensor Used | Player Action |
+| ----- | ----- | ----- |
+| **SHIELD!** | HC-SR04 Ultrasonic | Bring your hand closer than **12 cm** to raise shields. |
+| **CALIBRATE!** | HC-SR04 Ultrasonic | Move your hand to a random target distance (**10–24 cm**) and hold it inside the shrinking tolerance zone for **1.0 s** (`LOCKING...`). |
+| **ECLIPSE!** | Photoresistor (LDR) | Cover the LDR to drop light below **75%** of the calibrated ambient baseline. |
+| **TILT LEFT! / TILT RIGHT** | MPU6050 (Accelerometer) | Physically tilt the controller left or right past **±0.25 g** relative to the starting orientation. |
+| **HOLD STILL** | MPU6050 (Gyroscope) | Keep the controller completely steady until the timer finishes (after a `450 ms` grace period, exceeding **45 °/s** total angular velocity causes an instant failure). |
+| **VENT UP / DOWN / LEFT / RIGHT** | Joystick (X/Y Axes) | Push the joystick in the commanded direction past the deadzone. |
+| **PRESS SW!** | Joystick (Push Button) | Press the debounced joystick button. |
+
+### Feedback (Visual & Audio)
+* **Custom LCD Animations:** All 8 CGRAM slots are used: 5 progressive fill blocks power an **80-pixel smooth sub-character countdown bar**, 2 alternating alert icons (`!` normal and inverted) flash every `400 ms` during active crises, and 1 diamond reticle (`◆`) tracks real-time hand distance on the `CALIBRATE!` slider (`=` turns to `#` when locked inside the target zone).
+* **Dynamic Audio Cues:**
+  * **Start Fanfare:** Rising C5–E5–G5 arpeggio when booting or starting a new game.
+  * **Success Chime (Shepard-Tone Style):** Chromatic 12-step rising chime whose pitch and octave balance cycle upward with each point scored.
+  * **Urgency Ticking:** In the final 30% of any non-calibration crisis, alternating high/low ticks accelerate from `240 ms` down to `90 ms` intervals.
+  * **Calibration Sonar:** Continuous live pitch feedback during `CALIBRATE!`—tone rises as your hand approaches the target (`300–900 Hz`) and sweeps higher (`1100–1650 Hz`) as lock-on progress fills.
+  * **Game Over:** Descending 4-note failure sequence (`880 → 660 → 440 → 260 Hz`).
+
+### 16x2 LCD Screen Layouts
+```text
+Start Screen (alternates every 2s if Best > 0)
++----------------+      +----------------+
+| COCKPIT CRISIS |      | COCKPIT CRISIS |
+| > PRESS START  |      |   BEST: 12     |
++----------------+      +----------------+
+
+Active Crisis (Standard)        Active Crisis (Calibrate)
++----------------+              +----------------+
+|! SHIELD!   S:07|              |! LOCKING...S:08|
+|██████████▌     |              |[---###◆###---] |
++----------------+              +----------------+
+
+Success Feedback                Game Over
++----------------+              +----------------+
+|  SYSTEM OK!    |              | HULL BREACHED! |
+|   SCORE: 08    |              | S:08   BEST:12 |
++----------------+              +----------------+
+```
+
+## Bonus Features Implemented
+
+1. **Additional Sensor Integration (3 Physical Sensors + Dual-Mode Sensing):** Exceeds the two-sensor minimum by integrating **HC-SR04**, **MPU6050**, and **LDR** alongside the joystick. Both the HC-SR04 (proximity trigger + precision distance hold) and MPU6050 (accelerometer tilt + gyroscope stillness detection) serve two distinct gameplay mechanics each.
+2. **Persistent High Scores via NVS Flash:** Uses ESP-IDF's Non-Volatile Storage (`nvs_flash`) under the `"cockpit"` namespace to persist `best_score` across power cycles and resets, displaying it on both the Start and Game Over screens.
+3. **More Complex Gameplay & Adaptive Difficulty:** Features 6 distinct crisis types (10 command variations total) with progressive scaling—reaction windows tighten per point across all modes, and `CALIBRATE!` dynamically shrinks the acceptable distance zone as the player's score grows.
+4. **Advanced Context-Dependent Audio Engine:** Implements a non-blocking 16-note circular queue driven by the LEDC peripheral, delivering 5 distinct audio behaviors including a Shepard-tone-inspired rising success chime, accelerating urgency ticks in the last 30% of the timer, and real-time sonar/lock-on pitch modulation during `CALIBRATE!`.
+5. **Advanced Graphics & Custom Flicker-Free LCD Driver:** Built a custom 4-bit HD44780 driver from scratch in native ESP-IDF using **double-buffered differential rendering** (`currBuf` vs `nextBuf`, updating only modified cells), an 80-pixel sub-character progress bar using 5 custom CGRAM glyphs, flashing alert animations, a live ultrasonic reticle, and automatic `lcdRecover()` re-initialization to protect against contact glitches while tilting the breadboard.
+
+## Implementation & Design Decisions
+
+* **Native ESP-IDF Architecture:** Written exclusively with native ESP-IDF drivers (`driver/gpio.h`, `driver/i2c_master.h`, `driver/ledc.h`, `esp_adc/adc_oneshot.h`, `esp_timer.h`, `nvs_flash.h`) without Arduino libraries or third-party LCD/sensor wrappers.
+* **Non-Blocking Loop & High-Resolution Timing:** The main loop runs on a `10 ms` FreeRTOS tick (`vTaskDelay`) while all timers—display refresh (`10 ms`), ultrasonic pings (`50 ms`), calibration audio updates (`60 ms`), switch debouncing (`30 ms`), buzzer note scheduling, and crisis countdowns—are tracked asynchronously using microsecond timestamps from `esp_timer_get_time()`.
+* **Startup Auto-Calibration & Signal Conditioning:**
+  * At boot, the firmware averages 20 samples of the LDR and Joystick X/Y axes so the game adapts automatically to room lighting and hardware center drift.
+  * **LDR Hysteresis:** Enters dark state below `75%` of baseline and exits above `85%` to eliminate threshold flicker.
+  * **Ultrasonic Filtering:** Enforces strict timeouts (`2 ms` echo start, `6 ms` echo pulse) to prevent loop stalls, requires 2 consecutive valid readings (`2–95 cm`), and applies an Exponential Moving Average (`0.75 * prev + 0.25 * raw`).
+  * **Relative Tilt Capture:** `CRISIS_TILT` snapshots the current `accelY` at crisis spawn (`tiltRefG`) so players don't need to hold the breadboard perfectly flat between rounds.
+* **State Machine & Event-Driven Logging:** Clean 5-state machine (`STATE_START`, `STATE_NEXT_CRISIS`, `STATE_ACTIVE_CRISIS`, `STATE_FEEDBACK`, `STATE_GAME_OVER`) paired with event-driven `ESP_LOGI` / `ESP_LOGW` diagnostics covering sensor calibration, NVS reads/writes, spawned crises, reaction times, and game-over causes.
+
+## Hardware Setup & Connections
+
+| Component | Signal | ESP32 GPIO | Notes |
+| ----- | ----- | ----- | ----- |
+| **16x2 LCD** | RS, E | GPIO 23, GPIO 22 | 4-bit parallel mode (`RW` tied to GND) |
+| **16x2 LCD** | D4, D5, D6, D7 | GPIO 21, 19, 18, 17 | Custom native ESP-IDF driver |
+| **Passive Buzzer** | PWM Audio | GPIO 16 | LEDC Timer 0 / Channel 0 (10-bit, 50% duty) |
+| **Photoresistor (LDR)** | Analog Out | GPIO 34 | `ADC1_CH6` (12-bit, 12 dB atten.) |
+| **Joystick** | VRx, VRy | GPIO 35, GPIO 33 | `ADC1_CH7`, `ADC1_CH5` |
+| **Joystick** | SW (Button) | GPIO 32 | Internal pull-up enabled (active-low) |
+| **HC-SR04 Ultrasonic** | TRIG, ECHO | GPIO 14, GPIO 27 | `ECHO` stepped down to 3.3V if powered at 5V |
+| **MPU6050 IMU** | SDA, SCL | GPIO 25, GPIO 26 | `I2C_NUM_0`, Address `0x68`, 100 kHz |
+
+### Photos
+<img width="1600" height="1201" alt="WhatsApp Image 2026-12-10 at 00 50 51" src="https://github.com/user-attachments/assets/a9267e15-9a9a-4f18-aaf3-22b31aa892e5" />
+<img width="1600" height="1201" alt="WhatsApp Image 2026-12-10 at 00 52120 51" src="https://github.com/user-attachments/assets/469433b2-7bd5-42c1-892f-2d34332c7b6b" />
+<img width="1600" height="1201" alt="WhatsApp Image 2026-12-212110 at 00 50 51" src="https://github.com/user-attachments/assets/299138af-bb4d-4ef2-9fff-9c57108c59b2" />
+
+
+### Schematic
+```mermaid
+graph LR
+    subgraph ESP32
+        VCC3[3.3V]
+        VCC5[5V / VIN]
+        GND[GND]
+        G23[GPIO 23]
+        G22[GPIO 22]
+        G21[GPIO 21]
+        G19[GPIO 19]
+        G18[GPIO 18]
+        G17[GPIO 17]
+        G16[GPIO 16]
+        G34[GPIO 34 / ADC1_CH6]
+        G35[GPIO 35 / ADC1_CH7]
+        G33[GPIO 33 / ADC1_CH5]
+        G32[GPIO 32]
+        G14[GPIO 14]
+        G27[GPIO 27]
+        G25[GPIO 25 / SDA]
+        G26[GPIO 26 / SCL]
+    end
+
+    subgraph LCD_16x2
+        G23 -->|RS| LCD[16x2 LCD 4-bit]
+        G22 -->|E| LCD
+        G21 -->|D4| LCD
+        G19 -->|D5| LCD
+        G18 -->|D6| LCD
+        G17 -->|D7| LCD
+        VCC5 -->|VDD & Backlight via 220Ω| LCD
+        GND -->|VSS, RW, K & Contrast Pot| LCD
+    end
+
+    subgraph Audio
+        G16 -->|LEDC PWM| BZ((Passive Buzzer)) --- GND
+    end
+
+    subgraph LDR_Sensor
+        VCC3 --- LDR[Photoresistor] --- NODE((Divider)) ---|10kΩ| GND
+        NODE -->|Analog| G34
+    end
+
+    subgraph Joystick
+        VCC3 -->|VCC| JOY[Analog Joystick]
+        GND -->|GND| JOY
+        JOY -->|VRx| G35
+        JOY -->|VRy| G33
+        JOY -->|SW Active-Low| G32
+    end
+
+    subgraph Ultrasonic
+        VCC5 -->|VCC| HCSR[HC-SR04]
+        GND -->|GND| HCSR
+        G14 -->|TRIG| HCSR
+        HCSR -->|ECHO via 3.3V Divider| G27
+    end
+
+    subgraph IMU
+        VCC3 -->|VCC| MPU[MPU6050 I2C 0x68]
+        GND -->|GND| MPU
+        G25 <-->|SDA| MPU
+        G26 -->|SCL| MPU
+    end
+```
+
+## Video Demonstration
+
+
+
+https://github.com/user-attachments/assets/617489a1-f442-43b6-8687-4dc5ebb398b0
+
+
+
+**The video showcases the following functionalities:**
+* The assembled breadboard circuit, wire organization, and accessible sensor layout.
+* Boot auto-calibration, title screen animation (`> PRESS START` / saved `BEST` score), and starting a run.
+* Custom LCD characters in action: flashing alert icons, smooth 80-pixel countdown bar, and the `CALIBRATE!` live distance reticle.
+* All three physical sensors meaningfully affecting gameplay: HC-SR04 (`SHIELD!` & `CALIBRATE!`), LDR (`ECLIPSE!`), and MPU6050 (`TILT` & `HOLD STILL`), plus Joystick `VENT` commands.
+* Distinct non-blocking sound effects (start fanfare, rising Shepard-style success chime, urgency countdown ticks, live calibration sonar, and game over melody).
+* Game Over (`HULL BREACHED!`), persistent NVS high-score saving, restarting a new round, and event-driven ESP-IDF Serial Monitor logs.
+
+
+---
+## Acknowledgements
+* Built using native ESP-IDF drivers and documentation from Espressif
 *Disclaimer: This file was made with help from AI, and AI was used to explain core concepts of ESP-IDF, FreeRTOS, and Multicore Mutex implementation.
